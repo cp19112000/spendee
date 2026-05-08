@@ -56,7 +56,7 @@ const taoNganSach = async (req, res) => {
             .input('MaNguoiDung',    sql.VarChar(128),  maNguoiDung)
             .input('TenNganSach',    sql.NVarChar(100), tenNganSach)
             .input('MaDanhMuc',      sql.Int,           parseInt(maDanhMuc))
-            .input('GioiHanChiTieu', sql.BigInt,        parseInt(gioiHanChiTieu))
+            .input('GioiHanChiTieu', sql.Decimal(18,2), Number(gioiHanChiTieu))
             .input('ThangNam',       sql.VarChar(7),    thangNam)
             .input('ChuKy',          sql.VarChar(20),   chuKy || 'Monthly')
             .input('NgayBatDau',     sql.Date,          ngayBatDau ? new Date(ngayBatDau) : null)
@@ -88,7 +88,7 @@ const capNhatNganSach = async (req, res) => {
             .input('MaNganSach',     sql.Int,          parseInt(id))
             .input('MaNguoiDung',    sql.VarChar(128), maNguoiDung)
             .input('TenNganSach',    sql.NVarChar(100),tenNganSach)
-            .input('GioiHanChiTieu', sql.BigInt,       parseInt(gioiHanChiTieu))
+            .input('GioiHanChiTieu', sql.Decimal(18,2), Number(gioiHanChiTieu))
             .input('MaDanhMuc',      sql.Int,          parseInt(maDanhMuc))
             .execute('sp_CapNhatNganSach');
 

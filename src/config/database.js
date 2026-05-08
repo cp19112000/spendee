@@ -1,36 +1,40 @@
 // src/config/database.js
 // Kết nối SQL Server - hỗ trợ cả Windows Authentication và SQL Server Authentication
 
-const sql = require('mssql');
 const dotenv = require('dotenv');
 dotenv.config();
 
+const server = process.env.DB_SERVER || 'localhost';
+const database = process.env.DB_NAME || 'SpendeeDB';
+
+let sql;
+let nsqlDriver = false;
+try {
+    sql = require('mssql/msnodesqlv8');
+    nsqlDriver = true;
+} catch (_) {
+    sql = require('mssql');
+}
+
 const getSqlConfig = () => {
-    const server = process.env.DB_SERVER || 'localhost';
-    const database = process.env.DB_NAME || 'SpendeeDB';
     const trustedConnection = process.env.DB_TRUSTED_CONNECTION !== 'false';
     const user = process.env.DB_USER;
     const password = process.env.DB_PASSWORD;
 
-    if (trustedConnection) {
-        try {
-            const msnodesqlv8 = require('msnodesqlv8');
-            return {
-                connectionString: `Driver={ODBC Driver 18 for SQL Server};Server=${server};Database=${database};Trusted_Connection=yes;TrustServerCertificate=yes;`,
-                pool: { max: 10, min: 0, idleTimeoutMillis: 30000, acquireTimeoutMillis: 30000 },
-                connectionTimeout: 30000,
-                requestTimeout: 0
-            };
-        } catch (_) {
-            // Fallback to mssql with Windows Auth via mssql
-        }
+    if (nsqlDriver) {
+        return {
+            connectionString: `Driver={ODBC Driver 18 for SQL Server};Server=${server};Database=${database};Trusted_Connection=yes;TrustServerCertificate=yes;`,
+            pool: { max: 10, min: 0, idleTimeoutMillis: 30000, acquireTimeoutMillis: 30000 },
+            connectionTimeout: 30000,
+            requestTimeout: 0
+        };
     }
 
     return {
         server: server,
         database: database,
-        user: user || '',
-        password: password || '',
+        user: trustedConnection ? '' : (user || ''),
+        password: trustedConnection ? '' : (password || ''),
         options: {
             trustedConnection: trustedConnection,
             trustServerCertificate: true,

@@ -49,7 +49,7 @@ const taoVi = async (req, res) => {
             .input('MaNguoiDung',  sql.VarChar(128),  maNguoiDung)
             .input('TenTaiKhoan',  sql.NVarChar(100), tenTaiKhoan)
             .input('LoaiTaiKhoan', sql.NVarChar(50),  loaiTaiKhoan)
-            .input('SoDuBanDau',   sql.BigInt,        parseInt(soDuBanDau) || 0)
+            .input('SoDuBanDau',   sql.Decimal(18,2), Number(soDuBanDau) || 0)
             .input('BieuTuong',    sql.NVarChar(100), bieuTuong || null)
             .input('MauSac',       sql.VarChar(20),   mauSac || null)
             .execute('sp_TaoVi');
@@ -138,7 +138,7 @@ const lienKetNganHang = async (req, res) => {
             .input('TenNganHang',  sql.NVarChar(100), tenNganHang)
             .input('SoTaiKhoan',   sql.VarChar(50),  soTaiKhoan)
             .input('ChuTaiKhoan',  sql.NVarChar(100), chuTaiKhoan)
-            .input('SoDuBanDau',   sql.BigInt,       parseInt(soDuBanDau) || 0)
+            .input('SoDuBanDau',   sql.Decimal(18,2), Number(soDuBanDau) || 0)
             .execute('sp_LienKetNganHang');
 
         res.status(201).json({

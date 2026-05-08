@@ -13,7 +13,7 @@ DECLARE @ViTienMat INT = (
     WHERE MaNguoiDung = @UserID
       AND TenTaiKhoan = N'Tiền mặt'
 );
-DECLARE @DanhMucTapHoa INT = 34; -- Tap hoa
+DECLARE @DanhMucTapHoa INT = 12; -- Tap hoa
 DECLARE @NgayGiaoDich DATE = CAST(GETDATE() AS DATE);
 
 EXEC sp_TaoGiaoDich

@@ -2,7 +2,7 @@
 // Các helper cho forms: validation, format tiền tệ, ngày tháng, reset form
 
 /**
- * Format số thành tiền tệ VND
+ * Format số thành tiền tệ
  */
 function formatCurrency(amount) {
     if (amount === null || amount === undefined) return '0 ₫';
@@ -13,6 +13,8 @@ function formatCurrency(amount) {
     const currency = localStorage.getItem('spendee_currency') || 'VND';
     const symbol = localStorage.getItem('spendee_currency_symbol') || '₫';
 
+    const decimals = currency !== 'VND' ? 2 : 0;
+
     let formatted = '';
 
     if (absNum >= 1e9) {
@@ -22,7 +24,10 @@ function formatCurrency(amount) {
     } else if (absNum >= 1e3) {
         formatted = (absNum / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
     } else {
-        formatted = absNum.toLocaleString('vi-VN');
+        formatted = absNum.toLocaleString('vi-VN', {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals
+        });
     }
 
     return sign + formatted + ' ' + symbol;
@@ -139,8 +144,25 @@ function setButtonLoading(btnId, isLoading, originalText) {
 }
 
 /**
- * Parse số tiền từ input (loại bỏ dấu phân cách)
+ * Parse số tiền từ input, giữ nguyên số thập phân
+ * - "10.5"  → 10.5
+ * - "10,5"  → 10.5  (hỗ trợ dấu phẩy châu Âu)
+ * - "1.500" → 1500  (dấu chấm phân cách nghìn VN)
  */
 function parseAmount(str) {
-    return parseInt(String(str).replace(/[^0-9]/g, '')) || 0;
+    if (str === null || str === undefined || str === '') return 0;
+
+    let cleaned = String(str).replace(/[^0-9.,-]/g, '');
+
+    const dotCount   = (cleaned.match(/\./g) || []).length;
+    const commaCount = (cleaned.match(/,/g) || []).length;
+
+    if (dotCount === 1 && commaCount === 0) {
+        return Math.round(parseFloat(cleaned) * 100) / 100 || 0;
+    }
+
+    cleaned = cleaned.replace(/,/g, '');
+    cleaned = cleaned.replace(/\./g, '');
+
+    return parseInt(cleaned, 10) || 0;
 }

@@ -72,7 +72,7 @@ CREATE TABLE TaiKhoan (
     MaNguoiDung   VARCHAR(128)      NOT NULL,
     TenTaiKhoan   NVARCHAR(100)     NOT NULL,
     LoaiTaiKhoan  NVARCHAR(50)      NOT NULL,
-    SoDu          BIGINT            NOT NULL DEFAULT 0,
+    SoDu          DECIMAL(18,2)            NOT NULL DEFAULT 0,
     LoaiTienTe    VARCHAR(10)       NOT NULL DEFAULT 'VND',
     BieuTuong     NVARCHAR(100)     NULL,
     MauSac        VARCHAR(20)       NULL,
@@ -94,7 +94,7 @@ CREATE TABLE NganSach (
     MaNguoiDung     VARCHAR(128)      NOT NULL,
     TenNganSach     NVARCHAR(100)     NOT NULL,
     MaDanhMuc       INT               NOT NULL,
-    GioiHanChiTieu  BIGINT            NOT NULL,
+    GioiHanChiTieu  DECIMAL(18,2)            NOT NULL,
     ThangNam        VARCHAR(7)        NOT NULL,
     ChuKy           VARCHAR(20)       NOT NULL DEFAULT 'Monthly',
     NgayBatDau      DATE              NOT NULL DEFAULT CAST(GETDATE() AS DATE),
@@ -120,7 +120,7 @@ CREATE TABLE GiaoDich (
     MaTaiKhoanDich      INT             NULL,
     MaDanhMuc           INT             NULL,
     PhanLoaiGiaoDich    VARCHAR(20)     NOT NULL,
-    SoTien              BIGINT          NOT NULL,
+    SoTien              DECIMAL(18,2)          NOT NULL,
     GhiChu              NVARCHAR(500)   NULL,
     NhanGD              NVARCHAR(200)   NULL,
     AnhBienLai          VARCHAR(500)    NULL,
@@ -563,7 +563,7 @@ CREATE OR ALTER PROCEDURE sp_TaoGiaoDich
     @MaTaiKhoanDich      INT           = NULL,
     @MaDanhMuc           INT           = NULL,
     @PhanLoaiGiaoDich    VARCHAR(20),
-    @SoTien              BIGINT,
+    @SoTien              DECIMAL(18,2),
     @GhiChu              NVARCHAR(500) = NULL,
     @NhanGD              NVARCHAR(200) = NULL,
     @NgayGiaoDich        DATE,
@@ -641,7 +641,7 @@ CREATE OR ALTER PROCEDURE sp_CapNhatGiaoDich
     @MaGiaoDich       VARCHAR(128),
     @MaNguoiDung      VARCHAR(128),
     @MaDanhMuc        INT           = NULL,
-    @SoTienMoi        BIGINT,
+    @SoTienMoi        DECIMAL(18,2),
     @GhiChu           NVARCHAR(500) = NULL,
     @NhanGD           NVARCHAR(200) = NULL,
     @NgayGiaoDich     DATE,
@@ -653,7 +653,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    DECLARE @SoTienCu BIGINT;
+    DECLARE @SoTienCu DECIMAL(18,2);
     DECLARE @MaTaiKhoan INT;
     DECLARE @MaTaiKhoanDich INT;
     DECLARE @PhanLoai VARCHAR(20);
@@ -728,7 +728,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    DECLARE @SoTien     BIGINT;
+    DECLARE @SoTien     DECIMAL(18,2);
     DECLARE @PhanLoai   VARCHAR(20);
     DECLARE @MaTaiKhoan INT;
     DECLARE @MaTKDich   INT;
@@ -869,7 +869,7 @@ CREATE OR ALTER PROCEDURE sp_TaoVi
     @MaNguoiDung  VARCHAR(128),
     @TenTaiKhoan  NVARCHAR(100),
     @LoaiTaiKhoan NVARCHAR(50),
-    @SoDuBanDau   BIGINT        = 0,
+    @SoDuBanDau   DECIMAL(18,2)        = 0,
     @BieuTuong    NVARCHAR(100) = NULL,
     @MauSac       VARCHAR(20)   = NULL
 AS
@@ -977,7 +977,7 @@ CREATE OR ALTER PROCEDURE sp_TaoNganSach
     @MaNguoiDung    VARCHAR(128),
     @TenNganSach    NVARCHAR(100),
     @MaDanhMuc      INT,
-    @GioiHanChiTieu BIGINT,
+    @GioiHanChiTieu DECIMAL(18,2),
     @ThangNam       VARCHAR(7),
     @ChuKy          VARCHAR(20) = 'Monthly',
     @NgayBatDau     DATE        = NULL
@@ -997,7 +997,7 @@ CREATE OR ALTER PROCEDURE sp_CapNhatNganSach
     @MaNganSach     INT,
     @MaNguoiDung    VARCHAR(128),
     @TenNganSach    NVARCHAR(100),
-    @GioiHanChiTieu BIGINT,
+    @GioiHanChiTieu DECIMAL(18,2),
     @MaDanhMuc      INT
 AS
 BEGIN
@@ -1261,7 +1261,7 @@ CREATE OR ALTER PROCEDURE sp_LienKetNganHang
     @TenNganHang  NVARCHAR(100),
     @SoTaiKhoan   VARCHAR(50),
     @ChuTaiKhoan  NVARCHAR(100),
-    @SoDuBanDau   BIGINT = 0
+    @SoDuBanDau   DECIMAL(18,2) = 0
 AS
 BEGIN
     SET NOCOUNT ON;

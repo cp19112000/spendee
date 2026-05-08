@@ -13,7 +13,7 @@ DECLARE @ViBank INT = (
     WHERE MaNguoiDung = @UserID
       AND TenTaiKhoan = N'Techcombank'
 );
-DECLARE @DanhMucThuNhap INT = 41; -- Luong
+DECLARE @DanhMucThuNhap INT = 18; -- Luong
 DECLARE @NgayGiaoDich DATE = CAST(GETDATE() AS DATE);
 
 EXEC sp_TaoGiaoDich
