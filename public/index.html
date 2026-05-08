@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#6C5CE7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="Spendee – Ứng dụng quản lý tài chính cá nhân thông minh. Theo dõi thu chi, ngân sách và thống kê.">
+
+    <title>Spendee – Quản lý tài chính cá nhân</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ===== LOADING OVERLAY ===== -->
+<div id="loading-overlay" class="loading-overlay">
+    <div class="spinner-container">
+        <div class="spinner-logo">💰</div>
+        <div class="spinner"></div>
+    </div>
+</div>
+
+<div class="app-wrapper">
+
+<!-- ===== MÀN HÌNH LOGIN ===== -->
+<div id="screen-login" class="screen hidden">
+    <div class="login-container">
+        <div class="login-logo">💰</div>
+        <h1>Spendee</h1>
+        <p class="login-subtitle">Quản lý tài chính cá nhân thông minh</p>
+
+        <!-- Tabs: Đăng nhập / Đăng ký -->
+        <div class="login-auth-tabs">
+            <button class="auth-tab active" data-mode="login" id="tab-login-mode">Đăng nhập</button>
+            <button class="auth-tab" data-mode="register" id="tab-register-mode">Đăng ký</button>
+        </div>
+
+        <!-- Form Đăng nhập -->
+        <form id="form-login" novalidate>
+            <div class="login-method-tabs">
+                <button type="button" class="login-tab active" data-method="phone">📱 Số điện thoại</button>
+                <button type="button" class="login-tab" data-method="email">📧 Email</button>
+            </div>
+
+            <div class="form-group" id="login-phone-group">
+                <label for="login-phone">Số điện thoại</label>
+                <input type="tel" id="login-phone" class="form-control"
+                       placeholder="VD: 0912345678" inputmode="numeric" maxlength="11">
+            </div>
+
+            <div class="form-group hidden" id="login-email-group">
+                <label for="login-email">Email</label>
+                <input type="email" id="login-email" class="form-control"
+                       placeholder="VD: example@email.com">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block" id="btn-login">
+                Đăng nhập
+            </button>
+        </form>
+
+        <!-- Form Đăng ký -->
+        <form id="form-register" class="hidden" novalidate>
+            <div class="form-group">
+                <label for="register-name">Họ và tên *</label>
+                <input type="text" id="register-name" class="form-control"
+                       placeholder="VD: Nguyễn Văn A" maxlength="100">
+            </div>
+
+            <div class="form-group">
+                <label for="register-email">Email *</label>
+                <input type="email" id="register-email" class="form-control"
+                       placeholder="VD: example@email.com">
+            </div>
+
+            <div class="form-group">
+                <label for="register-phone">Số điện thoại</label>
+                <input type="tel" id="register-phone" class="form-control"
+                       placeholder="VD: 0912345678 (tùy chọn)" inputmode="numeric" maxlength="11">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block" id="btn-register">
+                Đăng ký
+            </button>
+        </form>
+
+        <div id="otp-section" class="hidden" style="margin-top: 16px;">
+            <p style="text-align: center; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 12px;">
+                Nhập mã OTP
+            </p>
+            <div class="otp-inputs" id="otp-inputs">
+                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" data-index="0">
+                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" data-index="1">
+                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" data-index="2">
+                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" data-index="3">
+                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" data-index="4">
+                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" data-index="5">
+            </div>
+            <button class="btn btn-primary btn-lg btn-block" id="btn-verify-otp" style="margin-top: 16px;">
+                Xác nhận
+            </button>
+            <p style="text-align: center; margin-top: 12px;">
+                <button class="btn btn-ghost btn-sm" id="btn-resend-otp">Gửi lại mã OTP</button>
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MÀNG HÌNH ONBOARDING ===== -->
+<div id="screen-onboarding" class="screen hidden">
+    <div class="onboarding-container">
+        <div class="onboarding-illustration">🔔</div>
+        <h2>Đừng bỏ lỡ thông báo quan trọng</h2>
+        <p>Cho phép Spendee gửi thông báo nhắc nhở nhập liệu và cảnh báo ngân sách.</p>
+        <button class="btn btn-primary btn-lg btn-block" id="btn-allow-notif">
+            🔔 Bật thông báo
+        </button>
+        <button class="btn btn-ghost btn-lg btn-block" id="btn-skip-notif">Để sau</button>
+    </div>
+</div>
+
+<!-- ===== MÀN HÌNH PAYWALL ===== -->
+<div id="screen-paywall" class="screen hidden">
+    <div class="paywall-container">
+        <button class="btn-close" id="btn-close-paywall" aria-label="Đóng">✕</button>
+
+        <div class="paywall-header">
+            <div class="paywall-icon">💎</div>
+            <h2>Trải nghiệm Spendee Premium</h2>
+            <p>Mở khóa toàn bộ tính năng không giới hạn</p>
+        </div>
+
+        <div class="paywall-features">
+            <div class="feature-item">✅ Magic AI Scan không giới hạn</div>
+            <div class="feature-item">✅ Liên kết nhiều tài khoản ngân hàng</div>
+            <div class="feature-item">✅ Báo cáo & thống kê nâng cao</div>
+            <div class="feature-item">✅ Giao dịch định kỳ tự động</div>
+            <div class="feature-item">✅ Không quảng cáo</div>
+        </div>
+
+        <button class="btn btn-primary btn-paywall-main" id="btn-start-today">
+            🚀 Bắt đầu ngay hôm nay
+        </button>
+
+        <button class="btn btn-ghost btn-block" id="btn-view-plans">Xem tất cả gói cước</button>
+
+        <!-- Bảng gói cước -->
+        <div id="plans-container" class="plans-container hidden">
+            <div class="plan-card" data-plan="1month" id="plan-1month">
+                <div>
+                    <div class="plan-name">1 Tháng</div>
+                    <div class="plan-price">29,000 ₫/tháng</div>
+                    <div class="plan-desc">Truy cập đầy đủ 1 tháng</div>
+                </div>
+                <span class="plan-check hidden">✓</span>
+            </div>
+            <div class="plan-card popular" data-plan="12months" id="plan-12months">
+                <div class="plan-badge">Phổ biến nhất</div>
+                <div>
+                    <div class="plan-name">12 Tháng</div>
+                    <div class="plan-price">199,000 ₫/năm</div>
+                    <div class="plan-desc">Tiết kiệm 71% – chỉ 16,583₫/tháng</div>
+                </div>
+                <span class="plan-check hidden">✓</span>
+            </div>
+            <div class="plan-card" data-plan="lifetime" id="plan-lifetime">
+                <div>
+                    <div class="plan-name">Trọn Đời</div>
+                    <div class="plan-price">499,000 ₫</div>
+                    <div class="plan-desc">Thanh toán 1 lần, dùng mãi mãi</div>
+                </div>
+                <span class="plan-check hidden">✓</span>
+            </div>
+        </div>
+
+        <p style="text-align:center; font-size:0.72rem; color: var(--text-muted);">
+            Có thể hủy bất kỳ lúc nào · Dữ liệu bảo mật
+        </p>
+    </div>
+</div>
+
+<!-- ===== APP CHÍNH ===== -->
+<div id="app-main" class="app hidden">
+
+    <!-- App Header -->
+    <header class="app-header">
+        <div class="header-user" id="header-user-info">
+            <div class="user-avatar" id="header-avatar">👤</div>
+            <div class="user-name" id="header-username">Đang tải...</div>
+        </div>
+        <div class="header-actions">
+            <span id="demo-sync-indicator" class="sync-indicator" title="Live Sync">
+                <span class="sync-dot"></span>
+            </span>
+            <span class="premium-badge hidden" id="premium-badge">💎 Premium</span>
+        </div>
+    </header>
+
+    <!-- Tab Content -->
+    <main class="tab-content" id="tab-content">
+
+        <!-- ===== TAB 1: TIMELINE (Dòng thời gian) ===== -->
+        <div id="tab-timeline" class="tab-pane active">
+            <div class="tab-header">
+                <h3>Dòng thời gian</h3>
+                <div class="month-selector">
+                    <button id="prev-month" aria-label="Tháng trước">‹</button>
+                    <span id="current-month" style="cursor: pointer; font-weight: 600;" title="Nhấn để mở/đóng bộ lọc">Tháng X/YYYY</span>
+                    <button id="next-month" aria-label="Tháng sau">›</button>
+                </div>
+            </div>
+
+            <!-- Tổng quan tháng -->
+            <div class="monthly-summary">
+                <div class="summary-card income">
+                    <div class="summary-label">Thu nhập</div>
+                    <div class="summary-amount" id="total-income">0 ₫</div>
+                </div>
+                <div class="summary-card expense">
+                    <div class="summary-label">Chi tiêu</div>
+                    <div class="summary-amount" id="total-expense">0 ₫</div>
+                </div>
+                <div class="summary-card balance">
+                    <div class="summary-label">Số dư tháng</div>
+                    <div class="summary-amount" id="total-balance">0 ₫</div>
+                </div>
+            </div>
+
+
+            <!-- Banner Reload Giao dịch (Lazy Sync) -->
+            <div id="reload-banner-container" class="reload-banner hidden">
+                <button id="btn-reload-timeline" class="btn-reload">
+                    <span class="reload-icon">✨</span>
+                    <span id="reload-text">Có giao dịch mới</span>
+                    <span id="new-tx-count" class="badge-count">0</span>
+                </button>
+            </div>
+
+            <!-- Active Filter Indicator -->
+            <div id="active-filter-indicator" class="filter-indicator hidden">
+                <div id="filter-chips-container" class="filter-chips"></div>
+                <button class="btn-clear-all-filters" id="btn-clear-all-filters" title="Xóa tất cả bộ lọc">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                    Xóa bộ lọc
+                </button>
+            </div>
+
+            <!-- Biểu đồ chi tiêu theo danh mục -->
+            <div id="chart-container" class="chart-container hidden">
+                <canvas id="expense-pie-chart" width="250" height="250"></canvas>
+                <div id="chart-legend" class="chart-legend"></div>
+            </div>
+
+            <!-- Nút xem biểu đồ -->
+            <button class="btn btn-outline btn-block" id="btn-view-chart" style="margin-bottom: 12px;">
+                📊 Xem biểu đồ chi tiêu theo danh mục
+            </button>
+
+            <!-- Danh sách giao dịch -->
+            <div id="transactions-list">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <div class="empty-state-text">Chưa có giao dịch nào</div>
+                    <div class="empty-state-hint">Nhấn nút + để thêm giao dịch đầu tiên</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TAB 2: WALLET (Ví) ===== -->
+        <div id="tab-wallet" class="tab-pane">
+            <div class="tab-header">
+                <h3>Ví của tôi</h3>
+                <div class="header-tools">
+                    <button class="btn btn-sm btn-primary" id="btn-add-wallet">+ Thêm ví</button>
+                </div>
+            </div>
+
+            <div class="total-balance-card">
+                <div class="total-label">Tổng tài sản</div>
+                <div class="total-amount" id="total-assets">0 ₫</div>
+            </div>
+
+            <!-- Banner kết nối ngân hàng -->
+            <div class="bank-connect-banner" id="bank-connect-banner">
+                <span>🏦 Kết nối tài khoản ngân hàng để tự động nhập liệu</span>
+                <button class="btn btn-sm btn-primary" id="btn-connect-bank">Kết nối</button>
+            </div>
+
+            <div id="wallets-list">
+                <div class="empty-state">
+                    <div class="empty-state-icon">👛</div>
+                    <div class="empty-state-text">Chưa có ví nào</div>
+                    <div class="empty-state-hint">Nhấn "+ Thêm ví" để tạo ví đầu tiên</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TAB 3: BUDGET (Ngân sách) ===== -->
+        <div id="tab-budget" class="tab-pane">
+            <div class="tab-header">
+                <h3>Ngân sách</h3>
+                <button class="btn btn-sm btn-primary" id="btn-create-budget">+ Tạo ngân sách</button>
+            </div>
+
+            <div id="budget-month-info" style="text-align: center; margin-bottom: 12px; font-size: 0.82rem; color: var(--text-muted);"></div>
+
+            <div id="budgets-list">
+                <div class="empty-state">
+                    <div class="empty-state-icon">💰</div>
+                    <div class="empty-state-text">Chưa có ngân sách nào</div>
+                    <div class="empty-state-hint">Tạo ngân sách để kiểm soát chi tiêu</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TAB 4: ACTIVITY (Hoạt động) ===== -->
+        <div id="tab-activity" class="tab-pane">
+            <div class="tab-header">
+                <h3>Hoạt động</h3>
+                <span id="activity-month-label" style="font-size:0.8rem; color: var(--text-muted); cursor: pointer;" title="Nhấn để mở/đóng bộ lọc"></span>
+            </div>
+
+            <!-- Thống kê tháng -->
+            <div class="activity-stats">
+                <div class="stat-card">
+                    <div class="stat-label">Tổng thu</div>
+                    <div class="stat-value income" id="activity-income">0 ₫</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Tổng chi</div>
+                    <div class="stat-value expense" id="activity-expense">0 ₫</div>
+                </div>
+            </div>
+
+            <!-- Số dư tháng -->
+            <div class="summary-card balance" style="margin-bottom: 12px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;">
+                <div class="summary-label">Số dư tháng</div>
+                <div class="summary-amount" id="activity-balance">0 ₫</div>
+            </div>
+
+            <!-- Thông báo -->
+            <div class="notifications-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-sm);">
+                    <h4>🔔 Thông báo</h4>
+                    <button class="btn btn-sm btn-outline" id="btn-mark-all-read">Đánh dấu đã đọc tất cả</button>
+                </div>
+
+                <div id="notifications-list">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔔</div>
+                        <div class="empty-state-text">Chưa có thông báo</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TAB 5: MORE / SETTINGS ===== -->
+        <div id="tab-more" class="tab-pane">
+            <!-- Thông tin user -->
+            <div class="more-user-section" id="more-user-section">
+                <div class="user-avatar-lg" id="more-avatar">👤</div>
+                <div class="user-info">
+                    <div class="user-name-lg" id="more-username">Đang tải...</div>
+                    <div class="user-email" id="more-email">...</div>
+                    <div class="user-badge free" id="more-user-badge">Free</div>
+                </div>
+            </div>
+
+            <!-- Nút nâng cấp (chỉ hiện khi Free) -->
+            <div class="upgrade-banner hidden" id="upgrade-banner">
+                <span>💎 Nâng cấp Premium để mở khóa toàn bộ tính năng</span>
+                <button class="btn btn-primary btn-sm" id="btn-upgrade">Nâng cấp</button>
+            </div>
+
+            <div class="settings-list">
+                <div class="settings-group">
+                    <div class="settings-title">Tùy chỉnh dữ liệu</div>
+                    <div class="settings-item" id="settings-categories">
+                        <span>📂</span>
+                        Danh mục chi tiêu
+                        <span class="settings-arrow">›</span>
+                    </div>
+                    <div class="settings-item" id="settings-recurring">
+                        <span>🔄</span>
+                        Giao dịch định kỳ
+                        <span class="settings-arrow">›</span>
+                    </div>
+                    <div class="settings-item" id="settings-wallets-link">
+                        <span>👛</span>
+                        Ví thủ công
+                        <span class="settings-arrow">›</span>
+                    </div>
+                    <div class="settings-item" id="btn-currency">
+                        <span>💱</span>
+                        Tiền tệ chính: <strong style="margin-left:4px;" id="current-currency-display">VND</strong>
+                        <span class="settings-arrow">›</span>
+                    </div>
+                    <div class="settings-item" id="settings-banks">
+                        <span>🏦</span>
+                        Tài khoản ngân hàng
+                        <span class="settings-arrow">›</span>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="settings-title">Hỗ trợ & Cài đặt</div>
+                    <div class="settings-item" id="settings-advanced">
+                        <span>⚙️</span>
+                        Cài đặt nâng cao
+                        <span class="settings-arrow">›</span>
+                    </div>
+                    <div class="settings-item" id="settings-help">
+                        <span>❓</span>
+                        Trung tâm trợ giúp
+                        <span class="settings-arrow">›</span>
+                    </div>
+                    <div class="settings-item" id="settings-contact">
+                        <span>📧</span>
+                        Liên hệ hỗ trợ
+                        <span class="settings-arrow">›</span>
+                    </div>
+                    <div class="settings-item" id="settings-notifications">
+                        <span>🔔</span>
+                        Thông báo
+                        <span class="settings-arrow">›</span>
+                    </div>
+                    <div class="settings-item" id="btn-logout" style="color: var(--danger);">
+                        <span>🚪</span>
+                        Đăng xuất
+                        <span class="settings-arrow">›</span>
+                    </div>
+                </div>
+
+                <p style="text-align:center; font-size:0.72rem; color:var(--text-muted); padding: 16px 0;">
+                    Spendee v1.0.0 · Dữ liệu được mã hóa và bảo mật
+                </p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" id="bottom-nav" role="navigation" aria-label="Điều hướng chính">
+        <button class="nav-item active" data-tab="timeline" aria-label="Dòng thời gian">
+            <span class="nav-icon">📋</span>
+            <span class="nav-label">Dòng thời gian</span>
+        </button>
+        <button class="nav-item" data-tab="wallet" aria-label="Ví">
+            <span class="nav-icon">👛</span>
+            <span class="nav-label">Ví</span>
+        </button>
+        <button class="nav-item nav-add" id="btn-fab-add" aria-label="Thêm giao dịch">
+            <span class="nav-icon-add">＋</span>
+        </button>
+        <button class="nav-item" data-tab="budget" aria-label="Ngân sách">
+            <span class="nav-icon">💰</span>
+            <span class="nav-label">Ngân sách</span>
+        </button>
+        <button class="nav-item" data-tab="activity" aria-label="Hoạt động">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Hoạt động</span>
+        </button>
+    </nav>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Modal: Thêm / Sửa giao dịch -->
+<div id="modal-add-transaction" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-modal="modal-add-transaction"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modal-add-title">Thêm giao dịch</h3>
+            <button class="btn-close-modal" data-modal="modal-add-transaction" aria-label="Đóng">✕</button>
+        </div>
+
+        <!-- Tab loại giao dịch -->
+        <div class="transaction-type-tabs">
+            <button class="type-tab active" data-type="Expense">Chi tiêu</button>
+            <button class="type-tab" data-type="Income">Thu nhập</button>
+            <button class="type-tab" data-type="Transfer">Chuyển tiền</button>
+        </div>
+
+        <form id="form-add-transaction" novalidate>
+            <input type="hidden" id="editing-transaction-id">
+
+            <div class="form-group">
+                <label for="input-amount">Số tiền (VND) *</label>
+                <input type="number" id="input-amount" class="form-control"
+                       placeholder="0" required min="1" inputmode="numeric">
+            </div>
+
+            <div class="form-group" id="category-group">
+                <label for="select-category">Danh mục *</label>
+                <select id="select-category" class="form-control" required>
+                    <option value="">-- Chọn danh mục --</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="select-wallet">Ví nguồn *</label>
+                <select id="select-wallet" class="form-control" required>
+                    <option value="">-- Chọn ví --</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="wallet-dest-group" style="display:none">
+                <label for="select-wallet-dest">Ví đích *</label>
+                <select id="select-wallet-dest" class="form-control">
+                    <option value="">-- Chọn ví đích --</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="input-date">Ngày *</label>
+                <input type="date" id="input-date" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label for="input-note">Ghi chú</label>
+                <input type="text" id="input-note" class="form-control"
+                       placeholder="Nhập ghi chú..." maxlength="500">
+            </div>
+
+            <div class="form-group">
+                <label for="input-label">Nhãn</label>
+                <input type="text" id="input-label" class="form-control"
+                       placeholder="VD: gia-dinh, cong-viec" maxlength="200">
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="checkbox-recurring">
+                    Giao dịch lặp lại (Recurring)
+                </label>
+                <select id="select-recurring" class="form-control" style="display:none; margin-top:8px;">
+                    <option value="Daily">Hàng ngày</option>
+                    <option value="Weekly">Hàng tuần</option>
+                    <option value="Monthly">Hàng tháng</option>
+                </select>
+            </div>
+
+            <!-- Magic AI Scan -->
+            <div class="ai-scan-section">
+                <button type="button" class="btn btn-ai btn-block" id="btn-ai-scan">
+                    🤖 Magic AI Scan – Tự động nhận diện hóa đơn
+                </button>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-modal="modal-add-transaction">Hủy</button>
+                <button type="submit" class="btn btn-primary" id="btn-save-transaction">Lưu giao dịch</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Tạo ngân sách -->
+<div id="modal-create-budget" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-modal="modal-create-budget"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Tạo ngân sách mới</h3>
+            <button class="btn-close-modal" data-modal="modal-create-budget" aria-label="Đóng">✕</button>
+        </div>
+        <form id="form-create-budget" novalidate>
+            <div class="form-group">
+                <label for="budget-name">Tên ngân sách *</label>
+                <input type="text" id="budget-name" class="form-control" required
+                       placeholder="VD: Chi phí ăn uống tháng này" maxlength="100">
+            </div>
+            <div class="form-group">
+                <label for="budget-amount">Số tiền hạn mức *</label>
+                <input type="number" id="budget-amount" class="form-control" required
+                       min="1" placeholder="0" inputmode="numeric">
+            </div>
+            <div class="form-group">
+                <label for="budget-category">Danh mục chi tiêu *</label>
+                <select id="budget-category" class="form-control" required>
+                    <option value="">-- Chọn danh mục --</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="budget-month">Tháng áp dụng</label>
+                <input type="month" id="budget-month" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="budget-cycle">Chu kỳ</label>
+                <select id="budget-cycle" class="form-control">
+                    <option value="Monthly">Hàng tháng</option>
+                    <option value="Weekly">Hàng tuần</option>
+                    <option value="Yearly">Hàng năm</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-modal="modal-create-budget">Hủy</button>
+                <button type="submit" class="btn btn-primary">Tạo ngân sách</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Thêm ví -->
+<div id="modal-add-wallet" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-modal="modal-add-wallet"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Thêm ví mới</h3>
+            <button class="btn-close-modal" data-modal="modal-add-wallet" aria-label="Đóng">✕</button>
+        </div>
+        <form id="form-add-wallet" novalidate>
+            <div class="form-group">
+                <label>Loại ví *</label>
+                <div class="wallet-type-grid" id="wallet-type-grid">
+                    <button type="button" class="wallet-type-btn selected" data-type="Tien mat">
+                        <span class="wallet-type-icon">💵</span>
+                        <span>Tiền mặt</span>
+                    </button>
+                    <button type="button" class="wallet-type-btn" data-type="The ATM">
+                        <span class="wallet-type-icon">🏦</span>
+                        <span>Thẻ ATM</span>
+                    </button>
+                    <button type="button" class="wallet-type-btn" data-type="The tin dung">
+                        <span class="wallet-type-icon">💳</span>
+                        <span>Thẻ tín dụng</span>
+                    </button>
+                    <button type="button" class="wallet-type-btn" data-type="Tiet kiem">
+                        <span class="wallet-type-icon">🏧</span>
+                        <span>Tiết kiệm</span>
+                    </button>
+                </div>
+                <input type="hidden" id="wallet-type-selected" value="Tien mat">
+            </div>
+            <div class="form-group">
+                <label for="wallet-name">Tên ví *</label>
+                <input type="text" id="wallet-name" class="form-control" required
+                       placeholder="VD: Tiền mặt cá nhân" maxlength="100">
+            </div>
+            <div class="form-group">
+                <label for="wallet-balance">Số dư ban đầu (VND)</label>
+                <input type="number" id="wallet-balance" class="form-control"
+                       placeholder="0" min="0" inputmode="numeric">
+            </div>
+            <div class="form-group">
+                <label>Biểu tượng</label>
+                <div class="emoji-picker" id="wallet-emoji-picker">
+                    <button type="button" class="emoji-btn active" data-emoji="💵">💵</button>
+                    <button type="button" class="emoji-btn" data-emoji="🏦">🏦</button>
+                    <button type="button" class="emoji-btn" data-emoji="💳">💳</button>
+                    <button type="button" class="emoji-btn" data-emoji="🏧">🏧</button>
+                    <button type="button" class="emoji-btn" data-emoji="💰">💰</button>
+                    <button type="button" class="emoji-btn" data-emoji="🐖">🐖</button>
+                </div>
+                <input type="hidden" id="wallet-emoji-selected" value="💵">
+            </div>
+            <div class="form-group">
+                <label>Màu sắc</label>
+                <div class="color-picker" id="wallet-color-picker">
+                    <button type="button" class="color-btn active" data-color="#27AE60" style="background:#27AE60;"></button>
+                    <button type="button" class="color-btn" data-color="#1ABC9C" style="background:#1ABC9C;"></button>
+                    <button type="button" class="color-btn" data-color="#E74C3C" style="background:#E74C3C;"></button>
+                    <button type="button" class="color-btn" data-color="#3498DB" style="background:#3498DB;"></button>
+                    <button type="button" class="color-btn" data-color="#9B59B6" style="background:#9B59B6;"></button>
+                    <button type="button" class="color-btn" data-color="#F39C12" style="background:#F39C12;"></button>
+                    <button type="button" class="color-btn" data-color="#6C5CE7" style="background:#6C5CE7;"></button>
+                    <button type="button" class="color-btn" data-color="#E17055" style="background:#E17055;"></button>
+                </div>
+                <input type="hidden" id="wallet-color-selected" value="#27AE60">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-modal="modal-add-wallet">Hủy</button>
+                <button type="submit" class="btn btn-primary">Tạo ví</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Xác nhận hủy -->
+<div id="modal-confirm-discard" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-small">
+        <h3>❓ Xác nhận hủy bỏ?</h3>
+        <p>Các thông tin bạn vừa nhập sẽ không được lưu.</p>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" id="btn-continue-editing">Tiếp tục chỉnh sửa</button>
+            <button class="btn btn-danger" id="btn-discard-changes">Hủy bỏ thay đổi</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Xóa ví với lựa chọn -->
+<div id="modal-delete-wallet" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-modal="modal-delete-wallet"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🗑️ Xóa ví</h3>
+            <button class="btn-close-modal" data-modal="modal-delete-wallet" aria-label="Đóng">✕</button>
+        </div>
+        <div style="padding: 0 4px;">
+            <p style="color: var(--text-secondary); margin-bottom: 16px;">
+                Ví "<strong id="wallet-delete-name"></strong>" có <strong id="wallet-delete-tx-count">0</strong> giao dịch.
+                <br>Vui lòng chọn cách xử lý:
+            </p>
+
+            <div class="wallet-delete-option" style="display: flex; flex-direction: column; gap: 12px;">
+                <label class="wallet-delete-label" style="display: flex; align-items: flex-start; gap: 12px; padding: 14px; background: var(--bg-card); border: 2px solid var(--border); border-radius: var(--radius-md); cursor: pointer; transition: var(--transition);">
+                    <input type="radio" name="wallet-delete-action" value="delete-tx" checked style="margin-top: 4px; accent-color: var(--danger); width: 18px; height: 18px; flex-shrink: 0;">
+                    <div>
+                        <div style="font-weight: 600; color: var(--text-primary); font-size: 0.9rem;">🗑️ Xóa tất cả giao dịch</div>
+                        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">Xóa vĩnh viễn tất cả giao dịch trong ví này</div>
+                    </div>
+                </label>
+
+                <label class="wallet-delete-label" style="display: flex; align-items: flex-start; gap: 12px; padding: 14px; background: var(--bg-card); border: 2px solid var(--border); border-radius: var(--radius-md); cursor: pointer; transition: var(--transition);">
+                    <input type="radio" name="wallet-delete-action" value="transfer-tx" style="margin-top: 4px; accent-color: var(--primary); width: 18px; height: 18px; flex-shrink: 0;">
+                    <div>
+                        <div style="font-weight: 600; color: var(--text-primary); font-size: 0.9rem;">↔️ Chuyển giao dịch sang ví khác</div>
+                        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">Di chuyển giao dịch sang ví bên dưới</div>
+                    </div>
+                </label>
+
+                <div id="wallet-transfer-dest-group" style="display: none; margin-top: 8px;">
+                    <label for="wallet-transfer-dest" style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 6px;">Chọn ví đích:</label>
+                    <select id="wallet-transfer-dest" class="form-control">
+                        <option value="">-- Chọn ví để chuyển giao dịch --</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-ghost" data-modal="modal-delete-wallet">Hủy</button>
+            <button class="btn btn-danger" id="btn-confirm-delete-wallet">Xóa ví</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Kết nối ngân hàng STEP 1 (Chọn ngân hàng) -->
+<div id="modal-bank-connect" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-modal="modal-bank-connect"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🏦 Chọn ngân hàng</h3>
+            <button class="btn-close-modal" data-modal="modal-bank-connect" aria-label="Đóng">✕</button>
+        </div>
+        <div class="bank-search" style="padding: 12px 16px;">
+            <input type="text" id="bank-search-input" class="form-control"
+                   placeholder="🔍 Tìm kiếm ngân hàng...">
+        </div>
+        <div id="banks-list" class="banks-list" style="max-height: 400px; overflow-y: auto;">
+            <!-- Render bởi JS -->
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Kết nối ngân hàng STEP 2 (Nhập thông tin) -->
+<div id="modal-bank-details" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-modal="modal-bank-details"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="bank-details-title">🏦 Thông tin tài khoản</h3>
+            <button class="btn-close-modal" data-modal="modal-bank-details" aria-label="Đóng">✕</button>
+        </div>
+        <form id="form-bank-connect" novalidate>
+            <input type="hidden" id="bank-selected-name">
+            <div class="form-group" style="text-align: center; margin-bottom: 20px;">
+                <div id="bank-selected-logo" style="font-size: 3rem; margin-bottom: 8px;">🏦</div>
+                <div id="bank-selected-display-name" style="font-weight: 600; font-size: 1.1rem;">Ngân hàng</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="bank-account-number">Số tài khoản *</label>
+                <input type="text" id="bank-account-number" class="form-control" required
+                       placeholder="Nhập số tài khoản ngân hàng" inputmode="numeric">
+            </div>
+            
+            <div class="form-group">
+                <label for="bank-account-holder">Chủ tài khoản *</label>
+                <input type="text" id="bank-account-holder" class="form-control" required
+                       placeholder="VD: NGUYEN VAN A" style="text-transform: uppercase;">
+            </div>
+
+            <div class="form-group">
+                <label for="bank-initial-balance">Số dư hiện tại (VND)</label>
+                <input type="number" id="bank-initial-balance" class="form-control"
+                       placeholder="0" min="0" inputmode="numeric">
+            </div>
+
+            <div class="modal-footer" style="margin-top: 24px;">
+                <button type="button" class="btn btn-ghost" data-modal="modal-bank-details">Hủy</button>
+                <button type="submit" class="btn btn-primary" id="btn-submit-bank-link">🔗 Kết nối ngay</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Chi tiết giao dịch -->
+<div id="modal-transaction-detail" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-modal="modal-transaction-detail"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Chi tiết giao dịch</h3>
+            <button class="btn-close-modal" data-modal="modal-transaction-detail" aria-label="Đóng">✕</button>
+        </div>
+        <div id="transaction-detail-content"></div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" id="btn-edit-transaction">✏️ Sửa</button>
+            <button class="btn btn-danger"  id="btn-delete-transaction">🗑️ Xóa</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: AI Scan -->
+<div id="modal-ai-scan" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-modal="modal-ai-scan"></div>
+    <div class="modal-content modal-small" style="text-align: center; padding: 32px 24px;">
+        <div style="font-size: 3rem; margin-bottom: 12px;" id="ai-scan-icon">🤖</div>
+        <h3 style="margin-bottom: 8px;" id="ai-scan-title">Magic AI Scan</h3>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 20px;" id="ai-scan-desc">
+            Tự động nhận diện giao dịch từ hóa đơn.
+        </p>
+        <div id="ai-scan-progress" class="hidden" style="margin-bottom: 20px;">
+            <div style="width: 100%; height: 6px; background: var(--bg-input); border-radius: 3px; overflow: hidden;">
+                <div id="ai-scan-bar" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.3s ease;"></div>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 8px;" id="ai-scan-status">Đang phân tích...</p>
+        </div>
+        <div id="ai-scan-premium" class="hidden">
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 20px;">
+                Tính năng này dành riêng cho <strong style="color: var(--primary-light);">Premium</strong>.
+            </p>
+            <button class="btn btn-primary btn-block" id="btn-ai-upgrade">💎 Nâng cấp Premium</button>
+        </div>
+        <div id="ai-scan-actions" style="display: flex; gap: 8px;">
+            <button class="btn btn-primary btn-lg" id="btn-ai-scan-start" style="flex: 1;">📸 Quét hóa đơn</button>
+            <button class="btn btn-ghost btn-lg" data-modal="modal-ai-scan">Đóng</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" role="alert" aria-live="polite">
+    <span id="toast-message"></span>
+</div>
+
+<!-- Modal: Danh mục chi tiêu (Explorer) -->
+<div id="modal-categories-explorer" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-modal="modal-categories-explorer"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>📂 Quản lý danh mục</h3>
+            <button class="btn-close-modal" data-modal="modal-categories-explorer" aria-label="Đóng">✕</button>
+        </div>
+        <div style="display: flex; gap: 8px; margin-bottom: 12px; padding: 0 4px;">
+            <button class="btn btn-outline btn-sm" id="btn-add-category" style="flex: 1;">➕ Thêm danh mục</button>
+        </div>
+        <div id="categories-list" style="max-height: 500px; overflow-y: auto; padding: 0 4px;">
+            <div class="empty-state">
+                <div class="empty-state-icon">📂</div>
+                <div class="empty-state-text">Đang tải danh mục...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Thêm/Sửa danh mục -->
+<div id="modal-category-form" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-modal="modal-category-form"></div>
+    <div class="modal-content modal-small">
+        <div class="modal-header">
+            <h3 id="category-form-title">Thêm danh mục mới</h3>
+            <button class="btn-close-modal" data-modal="modal-category-form" aria-label="Đóng">✕</button>
+        </div>
+        <form id="form-category" novalidate>
+            <input type="hidden" id="category-edit-id">
+            <div class="form-group">
+                <label for="input-cat-name">Tên danh mục *</label>
+                <input type="text" id="input-cat-name" class="form-control" required maxlength="50">
+            </div>
+            <div class="form-group">
+                <label for="input-cat-type">Loại *</label>
+                <select id="input-cat-type" class="form-control">
+                    <option value="Expense">💸 Chi tiêu</option>
+                    <option value="Income">💰 Thu nhập</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="input-cat-emoji">Biểu tượng</label>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;" id="emoji-picker-cat">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="input-cat-color">Màu sắc</label>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;" id="color-picker-cat">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" data-modal="modal-category-form">Hủy</button>
+                <button type="submit" class="btn btn-primary" id="btn-save-category">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Coming Soon (Tính năng sắp ra mắt) -->
+<div id="modal-coming-soon" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-modal="modal-coming-soon"></div>
+    <div class="modal-content modal-small" style="text-align: center; padding: 32px 24px;">
+        <div style="font-size: 3rem; margin-bottom: 12px;" id="coming-soon-icon">🚀</div>
+        <h3 style="margin-bottom: 8px;" id="coming-soon-title">Tính năng sắp ra mắt</h3>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 20px;" id="coming-soon-desc">
+            Tính năng này đang được phát triển và sẽ sớm ra mắt.
+        </p>
+        <button class="btn btn-primary btn-block" data-modal="modal-coming-soon">Đã hiểu</button>
+    </div>
+</div>
+
+<!-- Modal: Giao dịch định kỳ (Recurring Transactions) -->
+<div id="modal-recurring-tx" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-modal="modal-recurring-tx"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🔄 Giao dịch định kỳ</h3>
+            <button class="btn-close-modal" data-modal="modal-recurring-tx" aria-label="Đóng">✕</button>
+        </div>
+        <div id="recurring-list" style="max-height: 450px; overflow-y: auto; padding: 0 4px;">
+            <div class="empty-state">
+                <div class="empty-state-icon">🔄</div>
+                <div class="empty-state-text">Chưa có giao dịch định kỳ nào</div>
+                <div class="empty-state-hint">Tạo giao dịch và bật "Lặp lại" để thêm vào đây</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Tiền tệ (Currency) -->
+<div id="modal-currency" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-modal="modal-currency"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>💱 Tiền tệ chính</h3>
+            <button class="btn-close-modal" data-modal="modal-currency" aria-label="Đóng">✕</button>
+        </div>
+        <div id="currency-list" style="padding: 0 4px;">
+            <div class="currency-option" data-currency="VND" data-symbol="₫" style="display: flex; align-items: center; gap: 16px; padding: 14px 16px; background: var(--bg-card); border: 2px solid var(--border); border-radius: var(--radius-md); margin-bottom: 8px; cursor: pointer; transition: var(--transition-fast);">
+                <span style="font-size: 1.5rem;">🇻🇳</span>
+                <div style="flex: 1;">
+                    <div style="font-weight: 600; font-size: 0.95rem;">Việt Nam Đồng</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">VND — ₫</div>
+                </div>
+                <span class="currency-check" style="color: var(--primary); font-size: 1.2rem;">✓</span>
+            </div>
+            <div class="currency-option" data-currency="USD" data-symbol="$" style="display: flex; align-items: center; gap: 16px; padding: 14px 16px; background: var(--bg-card); border: 2px solid var(--border); border-radius: var(--radius-md); margin-bottom: 8px; cursor: pointer; transition: var(--transition-fast);">
+                <span style="font-size: 1.5rem;">🇺🇸</span>
+                <div style="flex: 1;">
+                    <div style="font-weight: 600; font-size: 0.95rem;">US Dollar</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">USD — $</div>
+                </div>
+                <span class="currency-check hidden" style="color: var(--primary); font-size: 1.2rem;">✓</span>
+            </div>
+            <div class="currency-option" data-currency="EUR" data-symbol="€" style="display: flex; align-items: center; gap: 16px; padding: 14px 16px; background: var(--bg-card); border: 2px solid var(--border); border-radius: var(--radius-md); margin-bottom: 8px; cursor: pointer; transition: var(--transition-fast);">
+                <span style="font-size: 1.5rem;">🇪🇺</span>
+                <div style="flex: 1;">
+                    <div style="font-weight: 600; font-size: 0.95rem;">Euro</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">EUR — €</div>
+                </div>
+                <span class="currency-check hidden" style="color: var(--primary); font-size: 1.2rem;">✓</span>
+            </div>
+        </div>
+        <p style="text-align: center; font-size: 0.72rem; color: var(--text-muted); margin-top: 16px;">Tỷ giá quy đổi được cập nhật thủ công. Dữ liệu ví không tự động chuyển đổi.</p>
+    </div>
+</div>
+
+<!-- Modal: Cài đặt nâng cao (Advanced Settings) -->
+<div id="modal-advanced-settings" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-modal="modal-advanced-settings"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>⚙️ Cài đặt nâng cao</h3>
+            <button class="btn-close-modal" data-modal="modal-advanced-settings" aria-label="Đóng">✕</button>
+        </div>
+        <div style="padding: 0 4px;">
+            <div class="settings-group" style="margin-bottom: 20px;">
+                <div class="settings-title">Giao diện</div>
+                <div class="settings-item" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span>🌙</span>
+                        <span>Chế độ tối (Dark Mode)</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-dark-mode" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="settings-group" style="margin-bottom: 20px;">
+                <div class="settings-title">Dữ liệu</div>
+                <div class="settings-item" id="btn-export-data" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; cursor: pointer;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span>📥</span>
+                        <span>Xuất dữ liệu (CSV)</span>
+                    </div>
+                    <span class="settings-arrow">›</span>
+                </div>
+                <div class="settings-item" id="btn-clear-cache" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; cursor: pointer;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span>🗑️</span>
+                        <span>Xóa bộ nhớ đệm</span>
+                    </div>
+                    <span class="settings-arrow">›</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Trung tâm trợ giúp (Help Center) -->
+<div id="modal-help-center" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-modal="modal-help-center"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>❓ Trung tâm trợ giúp</h3>
+            <button class="btn-close-modal" data-modal="modal-help-center" aria-label="Đóng">✕</button>
+        </div>
+        <div id="faq-list" style="max-height: 500px; overflow-y: auto; padding: 0 4px;">
+            <div class="faq-item" style="margin-bottom: 8px; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;">
+                <button class="faq-question" style="width: 100%; padding: 14px 16px; background: var(--bg-card); border: none; color: var(--text-primary); font-size: 0.9rem; font-weight: 600; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                    <span>Làm thế nào để thêm giao dịch?</span>
+                    <span class="faq-arrow" style="transition: transform 0.3s;">▼</span>
+                </button>
+                <div class="faq-answer hidden" style="padding: 0 16px 14px; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6;">
+                    Nhấn nút <strong>＋</strong> ở thanh điều hướng dưới cùng. Chọn loại giao dịch (Chi tiêu / Thu nhập / Chuyển tiền), nhập số tiền, danh mục, ví và ngày. Nhấn "Lưu giao dịch" để hoàn tất.
+                </div>
+            </div>
+            <div class="faq-item" style="margin-bottom: 8px; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;">
+                <button class="faq-question" style="width: 100%; padding: 14px 16px; background: var(--bg-card); border: none; color: var(--text-primary); font-size: 0.9rem; font-weight: 600; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                    <span>Ngân sách hoạt động như thế nào?</span>
+                    <span class="faq-arrow" style="transition: transform 0.3s;">▼</span>
+                </button>
+                <div class="faq-answer hidden" style="padding: 0 16px 14px; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6;">
+                    Vào tab <strong>Ngân sách</strong>, nhấn "Tạo ngân sách". Đặt tên, hạn mức và danh mục. Hệ thống sẽ tự động theo dõi chi tiêu và cảnh báo khi bạn đạt 70% và 90% hạn mức.
+                </div>
+            </div>
+            <div class="faq-item" style="margin-bottom: 8px; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;">
+                <button class="faq-question" style="width: 100%; padding: 14px 16px; background: var(--bg-card); border: none; color: var(--text-primary); font-size: 0.9rem; font-weight: 600; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                    <span>Magic AI Scan là gì?</span>
+                    <span class="faq-arrow" style="transition: transform 0.3s;">▼</span>
+                </button>
+                <div class="faq-answer hidden" style="padding: 0 16px 14px; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6;">
+                    Magic AI Scan tự động nhận diện thông tin từ hóa đơn/biên lai và điền vào form giao dịch. Tính năng này dành riêng cho tài khoản <strong>Premium</strong>.
+                </div>
+            </div>
+            <div class="faq-item" style="margin-bottom: 8px; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;">
+                <button class="faq-question" style="width: 100%; padding: 14px 16px; background: var(--bg-card); border: none; color: var(--text-primary); font-size: 0.9rem; font-weight: 600; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                    <span>Làm sao để nâng cấp Premium?</span>
+                    <span class="faq-arrow" style="transition: transform 0.3s;">▼</span>
+                </button>
+                <div class="faq-answer hidden" style="padding: 0 16px 14px; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6;">
+                    Vào tab <strong>Thêm</strong>, nhấn "Nâng cấp" hoặc nhấn vào banner Premium. Chọn gói cước phù hợp (1 tháng, 12 tháng hoặc trọn đời) và xác nhận.
+                </div>
+            </div>
+            <div class="faq-item" style="margin-bottom: 8px; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden;">
+                <button class="faq-question" style="width: 100%; padding: 14px 16px; background: var(--bg-card); border: none; color: var(--text-primary); font-size: 0.9rem; font-weight: 600; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                    <span>Dữ liệu của tôi có an toàn không?</span>
+                    <span class="faq-arrow" style="transition: transform 0.3s;">▼</span>
+                </button>
+                <div class="faq-answer hidden" style="padding: 0 16px 14px; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6;">
+                    Tất cả dữ liệu được lưu trữ trên SQL Server với mã hóa. Phiên đăng nhập được quản lý qua token bảo mật. Bạn có thể xuất hoặc xóa dữ liệu bất kỳ lúc nào.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Liên hệ hỗ trợ (Contact Support) -->
+<div id="modal-contact-support" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-modal="modal-contact-support"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>📧 Liên hệ hỗ trợ</h3>
+            <button class="btn-close-modal" data-modal="modal-contact-support" aria-label="Đóng">✕</button>
+        </div>
+        <form id="form-contact-support" novalidate>
+            <div class="form-group">
+                <label for="support-subject">Chủ đề *</label>
+                <select id="support-subject" class="form-control" required>
+                    <option value="">-- Chọn chủ đề --</option>
+                    <option value="bug">🐛 Báo lỗi</option>
+                    <option value="feature">💡 Góp ý tính năng</option>
+                    <option value="billing">💳 Vấn đề thanh toán</option>
+                    <option value="account">👤 Vấn đề tài khoản</option>
+                    <option value="other">📝 Khác</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="support-email">Email liên hệ *</label>
+                <input type="email" id="support-email" class="form-control" required placeholder="email@example.com">
+            </div>
+            <div class="form-group">
+                <label for="support-message">Nội dung *</label>
+                <textarea id="support-message" class="form-control" required rows="4" placeholder="Mô tả chi tiết vấn đề bạn gặp phải..." maxlength="2000" style="resize: vertical; min-height: 100px;"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-modal="modal-contact-support">Hủy</button>
+                <button type="submit" class="btn btn-primary" id="btn-send-support">📤 Gửi yêu cầu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+</div><!-- end .app-wrapper -->
+
+    <!-- Modal: Lọc Dòng thời gian -->
+    <div id="modal-filter-timeline" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modal-backdrop" data-modal="modal-filter-timeline"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Bộ lọc giao dịch</h3>
+                <button class="btn-close-modal" data-modal="modal-filter-timeline" aria-label="Đóng">✕</button>
+            </div>
+            <div class="form-group">
+                <label>Khoảng thời gian</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="date" id="filter-date-from" class="form-control" title="Từ ngày">
+                    <input type="date" id="filter-date-to" class="form-control" title="Đến ngày">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Ví & Danh mục</label>
+                <select id="filter-wallet" class="form-control" style="margin-bottom: 12px;">
+                    <option value="">-- Tất cả ví --</option>
+                </select>
+                <input type="text" id="filter-category-search" class="form-control" placeholder="🔍 Tìm danh mục..." style="margin-bottom: 8px;">
+                <div id="filter-category-chips" class="category-chips-container">
+                </div>
+                <input type="hidden" id="filter-category" value="">
+            </div>
+            <div class="form-group">
+                <label>Số tiền (VND)</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="number" id="filter-amount-min" class="form-control" placeholder="Từ số tiền">
+                    <input type="number" id="filter-amount-max" class="form-control" placeholder="Đến số tiền">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="btn-reset-filters">Khôi phục</button>
+                <button class="btn btn-primary" id="btn-apply-filters">🔍 Lọc giao dịch</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Lọc Hoạt động -->
+    <div id="modal-filter-activity" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modal-backdrop" data-modal="modal-filter-activity"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Bộ lọc thông báo</h3>
+                <button class="btn-close-modal" data-modal="modal-filter-activity" aria-label="Đóng">✕</button>
+            </div>
+            <div class="form-group">
+                <label>Loại thông báo</label>
+                <select id="filter-activity-type" class="form-control">
+                    <option value="">Tất cả thông báo</option>
+                    <option value="BudgetAlert">Cảnh báo ngân sách</option>
+                    <option value="System">Hệ thống</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Trạng thái</label>
+                <select id="filter-activity-status" class="form-control">
+                    <option value="">Mọi trạng thái</option>
+                    <option value="0">Chưa đọc</option>
+                    <option value="1">Đã đọc</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="btn-reset-activity-filters">Khôi phục</button>
+                <button class="btn btn-primary" id="btn-close-activity-filter">Xong</button>
+            </div>
+        </div>
+    </div>
+
+<!-- Scripts (thứ tự quan trọng) -->
+<script src="js/api.js"></script>
+<script src="js/state.js"></script>
+<script src="js/components/toast.js"></script>
+<script src="js/components/modal.js"></script>
+<script src="js/components/chart.js"></script>
+<script src="js/components/form.js"></script>
+<script src="js/screens/login.js"></script>
+<script src="js/screens/onboarding.js"></script>
+<script src="js/screens/paywall.js"></script>
+<script src="js/screens/timeline.js"></script>
+<script src="js/screens/wallet.js"></script>
+<script src="js/screens/budget.js"></script>
+<script src="js/screens/activity.js"></script>
+<script src="js/screens/more.js"></script>
+<script src="js/router.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
